@@ -1,0 +1,134 @@
+// Generated file, DON'T EDIT IT
+package "layooo-lyers/opml"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode_xml_entities(String) -> String
+
+pub fn deduplicate(OpmlDocument) -> OpmlDocument
+
+pub fn find_duplicates(OpmlDocument) -> Array[DuplicateFeedGroup]
+
+pub fn flatten_feeds(OpmlDocument) -> Array[FlatFeed]
+
+pub fn format_opml(OpmlDocument) -> String
+
+pub fn merge_documents(Array[OpmlDocument], title? : String, deduplicate_feeds? : Bool) -> OpmlDocument
+
+pub fn normalize_feed_url(String) -> String
+
+pub fn parse(String) -> ParseResult
+
+pub fn parse_and_validate(String) -> ParseResult
+
+pub fn summarize_by_folder(OpmlDocument) -> Array[FolderSummary]
+
+pub fn to_csv(OpmlDocument) -> String
+
+pub fn to_json(OpmlDocument) -> String
+
+pub fn to_markdown(OpmlDocument) -> String
+
+pub fn validate(OpmlDocument) -> Array[Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Attr {
+  name : String
+  value : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  severity : Severity
+  code : String
+  line : Int32
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DuplicateFeedGroup {
+  normalized_url : String
+  lines : Array[Int32]
+  folders : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlatFeed {
+  folder_path : String
+  text : String
+  title : String
+  outline_type : String
+  xml_url : String
+  html_url : String
+  description : String
+  category : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FolderSummary {
+  folder : String
+  feed_count : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpmlDocument {
+  version : String
+  head : OpmlHead
+  outlines : Array[Outline]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpmlHead {
+  title : String
+  date_created : String
+  date_modified : String
+  owner_name : String
+  owner_email : String
+  owner_id : String
+  docs : String
+  expansion_state : String
+  vert_scroll_state : String
+}
+pub fn OpmlHead::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Outline {
+  text : String
+  title : String
+  outline_type : String
+  xml_url : String
+  html_url : String
+  description : String
+  category : String
+  language : String
+  version : String
+  created : String
+  extra_attrs : Array[Attr]
+  children : Array[Outline]
+  line : Int32
+}
+pub fn Outline::display_name(Self) -> String
+pub fn Outline::is_feed(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ParseResult {
+  document : OpmlDocument
+  diagnostics : Array[Diagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Error
+  Warning
+}
+
+// Type aliases
+
+// Traits
