@@ -22,7 +22,9 @@ OPML (Outline Processor Markup Language) is the universal interchange format acr
 | `query.mbt` | Structured querying & plain-text export (`FeedFilter`, `FeedSort`, `filter_feeds`, `sort_feeds`, `to_urls_txt`) |
 | `export.mbt` | Lossless serialization & format conversion (`format_opml`, `to_json`, `to_markdown`, `to_csv`) |
 | `opml.mbt` | High-level combined entry point (`parse_and_validate`) |
-| `cmd/main/` | Runnable CLI demo showcasing end-to-end parsing, auditing, and exporting |
+| `cmd/main/` | Full native CLI (`--check`, `--stats`, `--dedup`, `--sort`, `--to`, `--output`, stdin `-`) powered by `moonbitlang/core/argparse` & `async/fs` |
+| `cmd/web/` | JS `foreign_library` exporting `opml_convert` and `opml_validate_json` for browser & Node.js |
+| `web/` | Zero-dependency interactive **OPML Feed Studio** (`web/index.html` + compiled `web/opml_web.js`) |
 
 ## Public API Reference
 
@@ -114,6 +116,56 @@ test "quick start: parse, validate, deduplicate, query, and export" {
 }
 ```
 
+## Native CLI (`cmd/main`)
+
+Build and run the native CLI (`v0.4.0`) to validate, inspect, deduplicate, sort, and convert real `.opml` files or stdin (`-`):
+
+```bash
+# Build release native binary
+moon build cmd/main --target native --release
+
+# Inspect document metadata, feed counts, duplicates, and folder summary
+moon run cmd/main --target native -- --stats examples/tech_blogs.opml
+
+# Validate OPML 2.0 structure & feed URLs (exits 1 on errors)
+moon run cmd/main --target native -- --check examples/nested_folders_duplicates.opml
+
+# Deduplicate, sort alphabetically, and export to Markdown / JSON / CSV / URLs / OPML
+moon run cmd/main --target native -- --dedup --sort --to markdown examples/nested_folders_duplicates.opml -o blogroll.md
+moon run cmd/main --target native -- --dedup --sort --to urls examples/nested_folders_duplicates.opml
+cat examples/podcasts.opml | moon run cmd/main --target native -- --to json -
+```
+
+### CLI Options
+
+| Flag / Option | Description |
+| --- | --- |
+| `-c`, `--check` | Validate OPML 2.0 structure and feed URLs (exit code `1` on errors) |
+| `-s`, `--stats` | Print document metadata, feed/duplicate counts, and folder summary |
+| `-d`, `--dedup` | Deduplicate feeds by normalized `xmlUrl` |
+| `--sort` | Sort folders and feeds alphabetically (case-insensitive) |
+| `-t`, `--to <format>` | Output format: `opml` (default), `json`, `markdown`, `csv`, `urls` |
+| `-o`, `--output <path>` | Write output to file path (or `-` / omitted for stdout) |
+| `<input>` | Path to `.opml` file, or `-` to read from stdin |
+
+## Interactive Web Playground (`web/`)
+
+`cmd/web` compiles `layooo-lyers/opml` to a standalone ES module (`web/opml_web.js`) exporting `opml_convert(input, format, dedup, sort)` and `opml_validate_json(input)`.
+
+```bash
+# Rebuild the MoonBit JS bundle
+moon build cmd/web --target js --release
+cp _build/js/release/build/cmd/web/web.js web/opml_web.js
+
+# Serve locally and open OPML Feed Studio in your browser
+npx serve web
+```
+
+Features in `web/index.html`:
+- Preset OPML samples (`Tech Blogs`, `Podcasts`, `Duplicates & Deep Folders`, `Broken OPML`) plus local `.opml` file upload
+- Live conversion to `Markdown`, `JSON`, `CSV`, `Feed URLs`, and `Canonical OPML` with `Deduplicate` & `Sort A–Z` toggles
+- Real-time OPML 2.0 diagnostics, duplicate URL detection, folder summary, and one-click Copy / Download
+
 ## Examples
 
 The [`examples/`](examples/) directory includes three realistic OPML 2.0 sample files for testing and integration:
@@ -125,9 +177,12 @@ The [`examples/`](examples/) directory includes three realistic OPML 2.0 sample 
 ## Development & Testing
 
 ```bash
+moon fmt
 moon check --deny-warn
 moon test --target all
-moon run cmd/main
+moon test --target all --release
+moon build cmd/main --target native --release
+moon build cmd/web --target js --release
 ```
 
 ## License
