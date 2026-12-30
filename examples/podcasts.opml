@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Multi-Category Podcast Subscription Export (Apple Podcasts / Overcast style) -->
+<opml version="2.0">
+  <head>
+    <title>Podcast Subscriptions 2026</title>
+    <dateCreated>Mon, 01 Dec 2026 09:00:00 GMT</dateCreated>
+    <dateModified>Wed, 31 Dec 2026 12:00:00 GMT</dateModified>
+    <ownerName>Alex Chen</ownerName>
+    <ownerEmail>alex@example.com</ownerEmail>
+    <expansionState>1,2,3</expansionState>
+    <vertScrollState>0</vertScrollState>
+  </head>
+  <body>
+    <outline text="Engineering Podcasts" title="Engineering Podcasts">
+      <outline text="Oxide and Friends" title="Oxide and Friends" type="rss" xmlUrl="https://feeds.transistor.fm/oxide-and-friends" htmlUrl="https://oxide.computer/podcasts/oxide-and-friends" description="Hardware, firmware, and systems engineering discussions" category="systems,hardware" language="en-US" version="RSS2"/>
+      <outline text="Software Engineering Daily" title="Software Engineering Daily" type="rss" xmlUrl="https://softwareengineeringdaily.com/feed/podcast/" htmlUrl="https://softwareengineeringdaily.com" description="Daily technical interviews about software architecture" category="architecture,daily" language="en-US" version="RSS2"/>
+      <outline text="Corecursive" title="CoRecursive: Coding Stories" type="rss" xmlUrl="https://corecursive.com/feed.xml" htmlUrl="https://corecursive.com" description="Stories behind real-world software systems and their creators" category="stories,engineering" language="en-US" version="RSS2"/>
+    </outline>
+    <outline text="Science &amp; History" title="Science &amp; History">
+      <outline text="99% Invisible" title="99% Invisible" type="rss" xmlUrl="https://feeds.simplecast.com/BqbsxVfO" htmlUrl="https://99percentinvisible.org" description="Design and architecture hidden in everyday life" category="design,culture" language="en-US"/>
+      <outline text="Hardcore History" title="Dan Carlin's Hardcore History" type="rss" xmlUrl="https://feeds.feedburner.com/dancarlin/history?format=xml" htmlUrl="https://www.dancarlin.com" description="Long-form historical narratives" category="history" language="en-US"/>
+    </outline>
+    <outline text="中文技术播客" title="中文技术播客">
+      <outline text="内核恐慌" title="内核恐慌 (Kernel Panic)" type="rss" xmlUrl="https://kernelpanic.fm/feed" htmlUrl="https://kernelpanic.fm" description="一档号称硬核却没什么干货的信息技术主题娱乐节目" category="tech,chinese" language="zh-CN"/>
+      <outline text="字节之间" title="字节之间" type="rss" xmlUrl="https://bytes.example.cn/podcast.xml" htmlUrl="https://bytes.example.cn" description="探讨编译器、基础设施与开源社区的中文播客" category="compilers,chinese" language="zh-CN"/>
+    </outline>
+  </body>
+</opml>

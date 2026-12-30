@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Multi-Reader Merged Export with Deep Nesting & Cross-Folder Duplicates -->
+<opml version="2.0">
+  <head>
+    <title>Merged Reader Export (Needs Deduplication)</title>
+    <dateCreated>Wed, 31 Dec 2026 06:00:00 GMT</dateCreated>
+    <ownerName>Feedly + Inoreader + NetNewsWire</ownerName>
+  </head>
+  <body>
+    <outline text="Uncategorized Root Feed" type="rss" xmlUrl="https://news.ycombinator.com/rss" htmlUrl="https://news.ycombinator.com" category="news"/>
+    <outline text="Work">
+      <outline text="Engineering">
+        <outline text="Languages">
+          <outline text="WebAssembly">
+            <outline text="MoonBit Blog" title="MoonBit Blog" type="rss" xmlUrl="https://www.moonbitlang.com/rss.xml" htmlUrl="https://www.moonbitlang.com" category="wasm,compilers" priority="high"/>
+            <outline text="Bytecode Alliance" type="rss" xmlUrl="https://bytecodealliance.org/feed.xml" htmlUrl="https://bytecodealliance.org" category="wasm"/>
+          </outline>
+        </outline>
+        <outline text="Databases">
+          <outline text="SQLite News" type="rss" xmlUrl="https://www.sqlite.org/news.xml" htmlUrl="https://www.sqlite.org" category="databases"/>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="Imported from Feedly">
+      <outline text="MoonBit Duplicate (Uppercase Host + Trailing Slash)" type="rss" xmlUrl="HTTPS://WWW.MOONBITLANG.COM/rss.xml/" htmlUrl="https://www.moonbitlang.com" category="wasm"/>
+      <outline text="HN Duplicate" type="rss" xmlUrl="https://NEWS.YCOMBINATOR.COM/rss/" htmlUrl="https://news.ycombinator.com" category="news"/>
+      <outline text="Unique Feedly Blog" type="atom" xmlUrl="https://unique.example.org/atom.xml" htmlUrl="https://unique.example.org" category="engineering"></outline>
+    </outline>
+    <outline text="Duplicate Only Archive">
+      <outline text="Bytecode Alliance Copy" type="rss" xmlUrl="https://BYTECODEALLIANCE.ORG/feed.xml/" htmlUrl="https://bytecodealliance.org"/>
+    </outline>
+  </body>
+</opml>

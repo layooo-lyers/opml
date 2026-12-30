@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Curated Technology & Systems Engineering Blogs (OPML 2.0) -->
+<opml version="2.0">
+  <head>
+    <title>Tech &amp; Systems Engineering Blogs</title>
+    <dateCreated>Tue, 30 Dec 2026 08:00:00 GMT</dateCreated>
+    <dateModified>Wed, 31 Dec 2026 10:30:00 GMT</dateModified>
+    <ownerName>MoonBit Community</ownerName>
+    <ownerEmail>feeds@example.org</ownerEmail>
+    <docs>http://opml.org/spec2.opml</docs>
+  </head>
+  <body>
+    <outline text="Programming Languages" title="Programming Languages">
+      <outline text="Compilers &amp; Toolchains" title="Compilers &amp; Toolchains">
+        <outline text="MoonBit Blog" title="MoonBit Official Blog" type="rss" xmlUrl="https://www.moonbitlang.com/rss.xml" htmlUrl="https://www.moonbitlang.com/blog" description="Updates on MoonBit language, compiler, and WebAssembly ecosystem" category="compilers,wasm"/>
+        <outline text="Rust Blog" title="The Rust Programming Language Blog" type="atom" xmlUrl="https://blog.rust-lang.org/feed.xml" htmlUrl="https://blog.rust-lang.org" description="Official announcements and release notes from the Rust team" category="systems,compilers"/>
+        <outline text="LLVM Blog" title="The LLVM Project Blog" type="rss" xmlUrl="https://blog.llvm.org/index.xml" htmlUrl="https://blog.llvm.org" description="Compiler infrastructure, IR optimizations, and backend engineering" category="compilers,llvm"/>
+      </outline>
+      <outline text="Type Systems" title="Type Systems">
+        <outline text="OCaml Planet" title="OCaml Planet" type="rss" xmlUrl="https://ocaml.org/feed.xml" htmlUrl="https://ocaml.org/community/planet" description="Functional programming articles from the OCaml community" category="fp,types"/>
+        <outline text="Haskell Weekly" title="Haskell Weekly" type="atom" xmlUrl="https://haskellweekly.news/haskell-weekly.atom" htmlUrl="https://haskellweekly.news" description="Weekly newsletter covering functional programming and Haskell" category="fp,newsletter"/>
+      </outline>
+    </outline>
+    <outline text="Distributed Systems" title="Distributed Systems">
+      <outline text="Cloudflare Blog" title="The Cloudflare Blog" type="rss" xmlUrl="https://blog.cloudflare.com/rss/" htmlUrl="https://blog.cloudflare.com" description="Networking, edge computing, and internet scale engineering" category="networking,systems"/>
+      <outline text="Martin Kleppmann" title="Martin Kleppmann's Blog" type="atom" xmlUrl="https://martin.kleppmann.com/feed.xml" htmlUrl="https://martin.kleppmann.com" description="Distributed systems, CRDTs, and local-first software" category="distributed,databases"/>
+      <outline text="Jepsen Analyses" title="Jepsen" type="rss" xmlUrl="https://jepsen.io/analyses.xml" htmlUrl="https://jepsen.io" description="Distributed systems safety research and fault injection reports" category="distributed,testing"/>
+    </outline>
+    <outline text="AI &amp; Machine Learning" title="AI &amp; Machine Learning">
+      <outline text="Lil'Log" title="Lil'Log" type="rss" xmlUrl="https://lilianweng.github.io/index.xml" htmlUrl="https://lilianweng.github.io" description="Deep dives into LLM agents, diffusion models, and RL" category="ai,research"/>
+      <outline text="Simon Willison's Weblog" title="Simon Willison's Weblog" type="atom" xmlUrl="https://simonwillison.net/atom/everything/" htmlUrl="https://simonwillison.net" description="Practical AI tooling, SQLite, and open-source engineering notes" category="ai,tools"/>
+    </outline>
+  </body>
+</opml>
