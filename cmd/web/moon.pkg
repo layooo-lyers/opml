@@ -1,0 +1,7 @@
+import {
+  "layooo-lyers/opml",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")

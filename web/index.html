@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPML Feed Studio — Powered by MoonBit</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #182240;
+      --border: #263357;
+      --text: #e6ecff;
+      --muted: #93a3c7;
+      --accent: #60a5fa;
+      --accent-strong: #3b82f6;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #162247 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+    }
+    main {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .group-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    button, .file-btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .file-btn:hover {
+      border-color: var(--accent);
+      background: #1f2c52;
+    }
+    button:active { transform: translateY(1px); }
+    button.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover { background: #2563eb; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input { accent-color: var(--accent-strong); cursor: pointer; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-height: 460px;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(24, 34, 64, 0.7);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-note {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    textarea, pre.output {
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      margin: 0;
+      padding: 14px;
+      background: #0d1428;
+      color: #dbe6ff;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+    pre.output {
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diagnostics-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .diagnostics-grid { grid-template-columns: 1fr; }
+    }
+    .panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .pill.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .pill.err { background: rgba(248, 113, 113, 0.14); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .issue-item, .folder-item, .dup-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .issue-item.error { border-left: 3px solid var(--err); }
+    .issue-item.warning { border-left: 3px solid var(--warn); }
+    .issue-code {
+      font-family: var(--mono);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .folder-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .folder-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .folder-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(96, 165, 250, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 8px 2px;
+    }
+    footer {
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">OP</div>
+      <div>
+        <h1>OPML Feed Studio</h1>
+        <p>Live OPML 1.0/2.0 validator, deduplicator &amp; multi-format converter compiled from MoonBit to JavaScript</p>
+      </div>
+    </div>
+    <span class="badge">layooo-lyers/opml v0.4.0 · Pure MoonBit</span>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Samples and controls">
+      <div class="group">
+        <span class="group-label">Presets</span>
+        <button type="button" data-preset="tech" class="active">Tech Blogs</button>
+        <button type="button" data-preset="podcasts">Podcasts</button>
+        <button type="button" data-preset="duplicates">Duplicates &amp; Deep Folders</button>
+        <button type="button" data-preset="invalid">Broken OPML</button>
+        <label class="file-btn">
+          Upload .opml
+          <input id="fileInput" type="file" accept=".opml,.xml,text/xml,application/xml" hidden />
+        </label>
+      </div>
+      <div class="group">
+        <label class="toggle">
+          <input id="dedupToggle" type="checkbox" checked />
+          Deduplicate URLs
+        </label>
+        <label class="toggle">
+          <input id="sortToggle" type="checkbox" />
+          Sort A–Z
+        </label>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">OPML Input</span>
+          <span id="inputMeta" class="meta-note">0 lines</span>
+        </div>
+        <textarea id="opmlInput" spellcheck="false" aria-label="OPML XML Input"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="group" id="formatButtons">
+            <button type="button" data-format="markdown" class="active">Markdown</button>
+            <button type="button" data-format="json">JSON</button>
+            <button type="button" data-format="csv">CSV</button>
+            <button type="button" data-format="urls">Feed URLs</button>
+            <button type="button" data-format="opml">Canonical OPML</button>
+          </div>
+          <div class="group">
+            <span id="outputMeta" class="meta-note">0 chars</span>
+            <button type="button" id="copyBtn">Copy</button>
+            <button type="button" id="downloadBtn" class="primary">Download</button>
+          </div>
+        </div>
+        <pre id="outputPreview" class="output"></pre>
+      </div>
+    </section>
+
+    <section class="diagnostics-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">OPML 2.0 Validation &amp; Diagnostics</span>
+          <span id="statusPill" class="pill ok">Valid OPML 2.0</span>
+        </div>
+        <div class="panel-body">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Raw Feeds</div>
+              <div id="statRaw" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Unique Feeds</div>
+              <div id="statUnique" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Duplicates</div>
+              <div id="statDups" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Folders</div>
+              <div id="statFolders" class="stat-value">0</div>
+            </div>
+          </div>
+          <div id="issuesList" class="list"></div>
+          <div id="dupsList" class="list"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Folder Summary</span>
+          <span id="docMeta" class="meta-note"></span>
+        </div>
+        <div class="panel-body">
+          <div id="foldersList" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    100% client-side execution via MoonBit JS target (<code>cmd/web/main.mbt</code> &rarr; <code>opml_web.js</code>) ·
+    <a href="https://github.com/layooo-lyers/opml" target="_blank" rel="noreferrer">layooo-lyers/opml</a>
+  </footer>
+
+  <script type="module">
+    import { opml_convert, opml_validate_json } from "./opml_web.js";
+
+    const PRESETS = {
+      tech: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Curated Technology & Systems Engineering Blogs (OPML 2.0) -->
+<opml version="2.0">
+  <head>
+    <title>Tech &amp; Systems Engineering Blogs</title>
+    <dateCreated>Tue, 30 Dec 2026 08:00:00 GMT</dateCreated>
+    <dateModified>Wed, 31 Dec 2026 10:30:00 GMT</dateModified>
+    <ownerName>MoonBit Community</ownerName>
+    <ownerEmail>feeds@example.org</ownerEmail>
+    <docs>http://opml.org/spec2.opml</docs>
+  </head>
+  <body>
+    <outline text="Programming Languages" title="Programming Languages">
+      <outline text="Compilers &amp; Toolchains" title="Compilers &amp; Toolchains">
+        <outline text="MoonBit Blog" title="MoonBit Official Blog" type="rss" xmlUrl="https://www.moonbitlang.com/rss.xml" htmlUrl="https://www.moonbitlang.com/blog" description="Updates on MoonBit language, compiler, and WebAssembly ecosystem" category="compilers,wasm"/>
+        <outline text="Rust Blog" title="The Rust Programming Language Blog" type="atom" xmlUrl="https://blog.rust-lang.org/feed.xml" htmlUrl="https://blog.rust-lang.org" description="Official announcements and release notes from the Rust team" category="systems,compilers"/>
+        <outline text="LLVM Blog" title="The LLVM Project Blog" type="rss" xmlUrl="https://blog.llvm.org/index.xml" htmlUrl="https://blog.llvm.org" description="Compiler infrastructure, IR optimizations, and backend engineering" category="compilers,llvm"/>
+      </outline>
+      <outline text="Type Systems" title="Type Systems">
+        <outline text="OCaml Planet" title="OCaml Planet" type="rss" xmlUrl="https://ocaml.org/feed.xml" htmlUrl="https://ocaml.org/community/planet" description="Functional programming articles from the OCaml community" category="fp,types"/>
+        <outline text="Haskell Weekly" title="Haskell Weekly" type="atom" xmlUrl="https://haskellweekly.news/haskell-weekly.atom" htmlUrl="https://haskellweekly.news" description="Weekly newsletter covering functional programming and Haskell" category="fp,newsletter"/>
+      </outline>
+    </outline>
+    <outline text="Distributed Systems" title="Distributed Systems">
+      <outline text="Cloudflare Blog" title="The Cloudflare Blog" type="rss" xmlUrl="https://blog.cloudflare.com/rss/" htmlUrl="https://blog.cloudflare.com" description="Networking, edge computing, and internet scale engineering" category="networking,systems"/>
+      <outline text="Martin Kleppmann" title="Martin Kleppmann's Blog" type="atom" xmlUrl="https://martin.kleppmann.com/feed.xml" htmlUrl="https://martin.kleppmann.com" description="Distributed systems, CRDTs, and local-first software" category="distributed,databases"/>
+      <outline text="Jepsen Analyses" title="Jepsen" type="rss" xmlUrl="https://jepsen.io/analyses.xml" htmlUrl="https://jepsen.io" description="Distributed systems safety research and fault injection reports" category="distributed,testing"/>
+    </outline>
+    <outline text="AI &amp; Machine Learning" title="AI &amp; Machine Learning">
+      <outline text="Lil'Log" title="Lil'Log" type="rss" xmlUrl="https://lilianweng.github.io/index.xml" htmlUrl="https://lilianweng.github.io" description="Deep dives into LLM agents, diffusion models, and RL" category="ai,research"/>
+      <outline text="Simon Willison's Weblog" title="Simon Willison's Weblog" type="atom" xmlUrl="https://simonwillison.net/atom/everything/" htmlUrl="https://simonwillison.net" description="Practical AI tooling, SQLite, and open-source engineering notes" category="ai,tools"/>
+    </outline>
+  </body>
+</opml>`,
+      podcasts: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Multi-Category Podcast Subscription Export (Apple Podcasts / Overcast style) -->
+<opml version="2.0">
+  <head>
+    <title>Podcast Subscriptions 2026</title>
+    <ownerName>Alex Chen</ownerName>
+    <ownerEmail>alex@example.com</ownerEmail>
+  </head>
+  <body>
+    <outline text="Engineering Podcasts" title="Engineering Podcasts">
+      <outline text="Oxide and Friends" title="Oxide and Friends" type="rss" xmlUrl="https://feeds.transistor.fm/oxide-and-friends" htmlUrl="https://oxide.computer/podcasts/oxide-and-friends" language="en-US"/>
+      <outline text="Software Engineering Daily" title="Software Engineering Daily" type="rss" xmlUrl="https://softwareengineeringdaily.com/feed/podcast/" htmlUrl="https://softwareengineeringdaily.com" language="en-US"/>
+      <outline text="Corecursive" title="CoRecursive: Coding Stories" type="rss" xmlUrl="https://corecursive.com/feed.xml" htmlUrl="https://corecursive.com" language="en-US"/>
+    </outline>
+    <outline text="Science &amp; History" title="Science &amp; History">
+      <outline text="99% Invisible" title="99% Invisible" type="rss" xmlUrl="https://feeds.simplecast.com/BqbsxVfO" htmlUrl="https://99percentinvisible.org" language="en-US"/>
+      <outline text="Hardcore History" title="Dan Carlin's Hardcore History" type="rss" xmlUrl="https://feeds.feedburner.com/dancarlin/history?format=xml" htmlUrl="https://www.dancarlin.com" language="en-US"/>
+    </outline>
+    <outline text="中文技术播客" title="中文技术播客">
+      <outline text="内核恐慌" title="内核恐慌 (Kernel Panic)" type="rss" xmlUrl="https://kernelpanic.fm/feed" htmlUrl="https://kernelpanic.fm" language="zh-CN"/>
+      <outline text="字节之间" title="字节之间" type="rss" xmlUrl="https://bytes.example.cn/podcast.xml" htmlUrl="https://bytes.example.cn" language="zh-CN"/>
+    </outline>
+  </body>
+</opml>`,
+      duplicates: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Multi-Reader Merged Export with Deep Nesting & Cross-Folder Duplicates -->
+<opml version="2.0">
+  <head>
+    <title>Merged Reader Export (Needs Deduplication)</title>
+    <ownerName>Feedly + Inoreader + NetNewsWire</ownerName>
+  </head>
+  <body>
+    <outline text="Uncategorized Root Feed" type="rss" xmlUrl="https://news.ycombinator.com/rss" htmlUrl="https://news.ycombinator.com" category="news"/>
+    <outline text="Work">
+      <outline text="Engineering">
+        <outline text="Languages">
+          <outline text="WebAssembly">
+            <outline text="MoonBit Blog" title="MoonBit Blog" type="rss" xmlUrl="https://www.moonbitlang.com/rss.xml" htmlUrl="https://www.moonbitlang.com" category="wasm,compilers"/>
+            <outline text="Bytecode Alliance" type="rss" xmlUrl="https://bytecodealliance.org/feed.xml" htmlUrl="https://bytecodealliance.org" category="wasm"/>
+          </outline>
+        </outline>
+        <outline text="Databases">
+          <outline text="SQLite News" type="rss" xmlUrl="https://www.sqlite.org/news.xml" htmlUrl="https://www.sqlite.org" category="databases"/>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="Imported from Feedly">
+      <outline text="MoonBit Duplicate (Uppercase Host + Trailing Slash)" type="rss" xmlUrl="HTTPS://WWW.MOONBITLANG.COM/rss.xml/" htmlUrl="https://www.moonbitlang.com"/>
+      <outline text="HN Duplicate" type="rss" xmlUrl="https://NEWS.YCOMBINATOR.COM/rss/" htmlUrl="https://news.ycombinator.com"/>
+      <outline text="Unique Feedly Blog" type="atom" xmlUrl="https://unique.example.org/atom.xml" htmlUrl="https://unique.example.org"/>
+    </outline>
+    <outline text="Duplicate Only Archive">
+      <outline text="Bytecode Alliance Copy" type="rss" xmlUrl="https://BYTECODEALLIANCE.ORG/feed.xml/" htmlUrl="https://bytecodealliance.org"/>
+    </outline>
+  </body>
+</opml>`,
+      invalid: `<?xml version="1.0" encoding="UTF-8"?>
+<opml version="3.0">
+  <head>
+    <title>Broken Export Demo</title>
+  </head>
+  <body>
+    <outline type="rss" htmlUrl="https://example.com"/>
+    <outline text="Bad Scheme Feed" type="rss" xmlUrl="ftp://legacy.example.com/feed.xml"/>
+    <outline text="Valid Blog" type="rss" xmlUrl="https://www.moonbitlang.com/rss.xml"/>
+  </body>
+</opml>`
+    };
+
+    const EXT_MAP = {
+      markdown: { ext: "md", mime: "text/markdown;charset=utf-8" },
+      json: { ext: "json", mime: "application/json;charset=utf-8" },
+      csv: { ext: "csv", mime: "text/csv;charset=utf-8" },
+      urls: { ext: "txt", mime: "text/plain;charset=utf-8" },
+      opml: { ext: "opml", mime: "application/xml;charset=utf-8" }
+    };
+
+    const opmlInput = document.getElementById("opmlInput");
+    const outputPreview = document.getElementById("outputPreview");
+    const dedupToggle = document.getElementById("dedupToggle");
+    const sortToggle = document.getElementById("sortToggle");
+    const inputMeta = document.getElementById("inputMeta");
+    const outputMeta = document.getElementById("outputMeta");
+    const statusPill = document.getElementById("statusPill");
+    const docMeta = document.getElementById("docMeta");
+    const statRaw = document.getElementById("statRaw");
+    const statUnique = document.getElementById("statUnique");
+    const statDups = document.getElementById("statDups");
+    const statFolders = document.getElementById("statFolders");
+    const issuesList = document.getElementById("issuesList");
+    const dupsList = document.getElementById("dupsList");
+    const foldersList = document.getElementById("foldersList");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const fileInput = document.getElementById("fileInput");
+
+    let activeFormat = "markdown";
+    let lastOutput = "";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render() {
+      const xml = opmlInput.value;
+      const lines = xml ? xml.split(/\r?\n/).length : 0;
+      inputMeta.textContent = `${lines} lines · ${xml.length} chars`;
+
+      const converted = opml_convert(xml, activeFormat, dedupToggle.checked, sortToggle.checked);
+      lastOutput = activeFormat === "json"
+        ? (() => { try { return JSON.stringify(JSON.parse(converted), null, 2); } catch { return converted; } })()
+        : converted;
+      outputPreview.textContent = lastOutput;
+      outputMeta.textContent = `${lastOutput.length} chars`;
+
+      const report = JSON.parse(opml_validate_json(xml));
+      const st = report.stats;
+
+      statRaw.textContent = st.raw_feeds;
+      statUnique.textContent = st.unique_feeds;
+      statDups.textContent = st.duplicate_groups;
+      statFolders.textContent = st.folders.length;
+
+      const title = st.title || "(Untitled)";
+      docMeta.textContent = `OPML ${st.version || "?"} · ${title}`;
+
+      if (st.error_count > 0) {
+        statusPill.className = "pill err";
+        statusPill.textContent = `${st.error_count} error(s), ${st.warning_count} warning(s)`;
+      } else if (st.warning_count > 0) {
+        statusPill.className = "pill warn";
+        statusPill.textContent = `Valid · ${st.warning_count} warning(s)`;
+      } else {
+        statusPill.className = "pill ok";
+        statusPill.textContent = `Valid OPML ${st.version || "2.0"}`;
+      }
+
+      if (report.issues.length === 0) {
+        issuesList.innerHTML = `<div class="empty-state">No parser or OPML 2.0 validation issues detected.</div>`;
+      } else {
+        issuesList.innerHTML = report.issues.map((d) => `
+          <div class="issue-item ${escapeHtml(d.severity)}">
+            <span class="issue-code">${escapeHtml(d.code)}</span>
+            <span class="meta-note">line ${d.line}</span><br/>
+            ${escapeHtml(d.message)}
+          </div>
+        `).join("");
+      }
+
+      if (report.duplicates.length === 0) {
+        dupsList.innerHTML = "";
+      } else {
+        dupsList.innerHTML = report.duplicates.map((g) => `
+          <div class="dup-item">
+            <strong>Duplicate URL:</strong> <code>${escapeHtml(g.url)}</code><br/>
+            <span class="meta-note">lines ${g.lines.join(", ")} · folders: ${escapeHtml(g.folders.join(" | "))}</span>
+          </div>
+        `).join("");
+      }
+
+      if (st.folders.length === 0) {
+        foldersList.innerHTML = `<div class="empty-state">No folders or feeds found.</div>`;
+      } else {
+        foldersList.innerHTML = st.folders.map((f) => `
+          <div class="folder-item">
+            <span class="folder-name" title="${escapeHtml(f.folder)}">${escapeHtml(f.folder)}</span>
+            <span class="folder-count">${f.feed_count}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        opmlInput.value = PRESETS[btn.dataset.preset];
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-format]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-format]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFormat = btn.dataset.format;
+        render();
+      });
+    });
+
+    opmlInput.addEventListener("input", render);
+    dedupToggle.addEventListener("change", render);
+    sortToggle.addEventListener("change", render);
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      opmlInput.value = await file.text();
+      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+      render();
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastOutput);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+      } catch {
+        copyBtn.textContent = "Copy failed";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const info = EXT_MAP[activeFormat] || EXT_MAP.opml;
+      const blob = new Blob([lastOutput], { type: info.mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `feeds.${info.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    opmlInput.value = PRESETS.tech;
+    render();
+  </script>
+</body>
+</html>
