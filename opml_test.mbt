@@ -170,3 +170,82 @@ test "parser reports unclosed outline tags and missing opml/body gracefully" {
   assert_true(codes.contains("MISSING_BODY"))
   assert_true(codes.contains("UNCLOSED_OUTLINE"))
 }
+
+///|
+test "filter_feeds filters by folder prefix, title, url, type, and category" {
+  let xml =
+    #|<opml version="2.0">
+    #|  <body>
+    #|    <outline text="Tech">
+    #|      <outline text="Languages">
+    #|        <outline text="MoonBit Blog" type="rss" xmlUrl="https://moonbitlang.com/rss.xml" category="compilers"/>
+    #|      </outline>
+    #|      <outline text="News" type="atom" xmlUrl="https://news.example.org/atom.xml" category="daily"/>
+    #|    </outline>
+    #|  </body>
+    #|</opml>
+  let doc = @opml.parse(xml).document
+  let f1 = {
+    ..@opml.FeedFilter::all(),
+    folder_prefix: Some("tech/languages"),
+    outline_type: Some("rss"),
+  }
+  let m1 = @opml.filter_feeds(doc, f1)
+  assert_eq(m1.length(), 1)
+  assert_eq(m1[0].text, "MoonBit Blog")
+
+  let f2 = {
+    ..@opml.FeedFilter::all(),
+    url_contains: Some("atom.xml"),
+    category_contains: Some("daily"),
+  }
+  let m2 = @opml.filter_feeds(doc, f2)
+  assert_eq(m2.length(), 1)
+  assert_eq(m2[0].text, "News")
+}
+
+///|
+test "sort_feeds sorts by TitleAsc, FolderAsc, and UrlAsc lexicographically" {
+  let xml =
+    #|<opml version="2.0">
+    #|  <body>
+    #|    <outline text="ZFolder">
+    #|      <outline text="Zebra Feed" type="rss" xmlUrl="https://z.example.com/rss"/>
+    #|    </outline>
+    #|    <outline text="AFolder">
+    #|      <outline text="Alpha Feed" type="rss" xmlUrl="https://m.example.com/rss"/>
+    #|      <outline text="Beta" type="rss" xmlUrl="https://a.example.com/rss"/>
+    #|    </outline>
+    #|  </body>
+    #|</opml>
+  let feeds = @opml.flatten_feeds(@opml.parse(xml).document)
+  let by_title = @opml.sort_feeds(feeds, by=TitleAsc)
+  assert_eq(by_title[0].text, "Alpha Feed")
+  assert_eq(by_title[1].text, "Beta")
+  assert_eq(by_title[2].text, "Zebra Feed")
+
+  let by_url = @opml.sort_feeds(feeds, by=UrlAsc)
+  assert_eq(by_url[0].text, "Beta")
+  assert_eq(by_url[2].text, "Zebra Feed")
+
+  let by_folder = @opml.sort_feeds(feeds, by=FolderAsc)
+  assert_eq(by_folder[0].folder_path, "AFolder")
+  assert_eq(by_folder[2].folder_path, "ZFolder")
+}
+
+///|
+test "to_urls_txt exports deduplicated newline-separated feed URLs" {
+  let xml =
+    #|<opml version="2.0">
+    #|  <body>
+    #|    <outline text="A" type="rss" xmlUrl="https://a.example.com/rss"/>
+    #|    <outline text="A2" type="rss" xmlUrl="https://A.EXAMPLE.COM/rss/"/>
+    #|    <outline text="B" type="rss" xmlUrl="https://b.example.com/atom"/>
+    #|  </body>
+    #|</opml>
+  let doc = @opml.parse(xml).document
+  assert_eq(
+    @opml.to_urls_txt(doc),
+    "https://a.example.com/rss\nhttps://b.example.com/atom\n",
+  )
+}

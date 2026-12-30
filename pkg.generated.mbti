@@ -10,6 +10,8 @@ pub fn decode_xml_entities(String) -> String
 
 pub fn deduplicate(OpmlDocument) -> OpmlDocument
 
+pub fn filter_feeds(OpmlDocument, FeedFilter) -> Array[FlatFeed]
+
 pub fn find_duplicates(OpmlDocument) -> Array[DuplicateFeedGroup]
 
 pub fn flatten_feeds(OpmlDocument) -> Array[FlatFeed]
@@ -24,6 +26,8 @@ pub fn parse(String) -> ParseResult
 
 pub fn parse_and_validate(String) -> ParseResult
 
+pub fn sort_feeds(Array[FlatFeed], by? : FeedSort) -> Array[FlatFeed]
+
 pub fn summarize_by_folder(OpmlDocument) -> Array[FolderSummary]
 
 pub fn to_csv(OpmlDocument) -> String
@@ -31,6 +35,8 @@ pub fn to_csv(OpmlDocument) -> String
 pub fn to_json(OpmlDocument) -> String
 
 pub fn to_markdown(OpmlDocument) -> String
+
+pub fn to_urls_txt(OpmlDocument) -> String
 
 pub fn validate(OpmlDocument) -> Array[Diagnostic]
 
@@ -56,6 +62,23 @@ pub(all) struct DuplicateFeedGroup {
   normalized_url : String
   lines : Array[Int32]
   folders : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FeedFilter {
+  folder_prefix : String?
+  title_contains : String?
+  url_contains : String?
+  outline_type : String?
+  category_contains : String?
+}
+pub fn FeedFilter::all() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeedSort {
+  TitleAsc
+  FolderAsc
+  UrlAsc
 }
 
 #derive(Eq, @debug.Debug)
