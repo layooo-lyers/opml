@@ -10,10 +10,11 @@ Zero external dependencies · Cross-target (`wasm`, `wasm-gc`, `js`, `native`).
 
 - **Spec-Compliant OPML 1.0 / 2.0 Parser (`parse`)**: Parses `<head>` metadata, arbitrarily nested `<outline>` folder trees, custom attributes, XML entities (`&amp;`, `&lt;`, `&#...;`, `&#x...;`), CDATA, comments, UTF-8 BOM, and emits line-accurate `Diagnostic` items.
 - **OPML 2.0 Validator (`validate`, `parse_and_validate`)**: Checks mandatory `text` attributes, `xmlUrl` presence on `rss`/`atom` feeds, `http://`/`https://` URL validity, unclosed tags, and document structure.
-- **Feed Deduplication, Merging & Tree Analytics**:
+- **Feed Deduplication, Querying, Merging & Tree Analytics (v0.2.0)**:
   - `flatten_feeds` flattens nested folder trees into folder-tagged subscription records.
+  - `filter_feeds` & `sort_feeds` (`TitleAsc`, `FolderAsc`, `UrlAsc`) for structured feed queries.
   - `normalize_feed_url`, `find_duplicates`, `deduplicate`, and `merge_documents` combine exports from Feedly, Inoreader, NetNewsWire, Apple Podcasts, and Overcast without duplicate feeds.
-  - `summarize_by_folder` computes subscription counts per folder.
+  - `summarize_by_folder` computes subscription counts per folder, and `to_urls_txt` exports deduplicated feed URLs.
 - **Lossless Round-Trip & Multi-Format Export**:
   - `format_opml`: Clean indented OPML 2.0 XML serializer.
   - `to_json`: RFC 8259 JSON tree export.
